@@ -1,0 +1,76 @@
+{
+  "service": {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {"name": "checkout", "namespace": "shop", "uid": "svc-checkout-uid"},
+    "spec": {
+      "type": "LoadBalancer",
+      "externalTrafficPolicy": "Local",
+      "selector": {"app": "checkout"},
+      "ports": [{"port": 80, "targetPort": 8080, "protocol": "TCP"}]
+    }
+  },
+  "kind": "EndpointSliceList",
+  "apiVersion": "discovery.k8s.io/v1",
+  "metadata": {"resourceVersion": "2048"},
+  "items": [
+    {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-relist-x1",
+        "namespace": "shop",
+        "uid": "eps-relist-x1",
+        "resourceVersion": "2001",
+        "labels": {"kubernetes.io/service-name": "checkout", "app": "checkout"}
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.1.21"],
+          "nodeName": "node-a",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-10"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.4.41"],
+          "nodeName": "node-d",
+          "zone": "az-b",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-11"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        }
+      ]
+    },
+    {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-relist-x2",
+        "namespace": "shop",
+        "uid": "eps-relist-x2",
+        "resourceVersion": "2010",
+        "labels": {"kubernetes.io/service-name": "checkout", "app": "checkout"}
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.2.31"],
+          "nodeName": "node-b",
+          "zone": "az-b",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-12"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.3.41"],
+          "nodeName": "node-c",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-13"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,10 @@
     <h1>快照校验通过</h1>
     <p class="lead">共 {{ snapshot.nodes|length }} 台节点、{{ snapshot.pods|length }} 个 Pod。请选择一台故障节点并开始试算。</p>
   </div>
-  <a class="button" href="/">重新上传</a>
+  <div class="button-row">
+    <a class="button" href="/traffic">Service 入口排查</a>
+    <a class="button" href="/">重新上传</a>
+  </div>
 </section>
 
 {% if error %}

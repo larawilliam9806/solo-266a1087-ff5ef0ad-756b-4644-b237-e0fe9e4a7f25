@@ -21,6 +21,17 @@
 </div>
 {% endif %}
 
+<section class="card traffic-entry-card">
+  <div class="traffic-entry-text">
+    <h2>Service 入口排查（externalTrafficPolicy: Local）</h2>
+    <p class="muted">
+      从已校验快照勾选外部负载均衡器正在转发的节点，导入 EndpointSlice 全量清单并回放 watch 记录，
+      逐个入口判断是否存在已就绪且未终止的本地端点，输出建议摘除的入口；支持 watch 410 过期与换列。
+    </p>
+  </div>
+  <a class="button button-primary" href="/traffic">打开入口排查页</a>
+</section>
+
 <section class="grid two-columns">
   <div class="card">
     <div class="card-header">

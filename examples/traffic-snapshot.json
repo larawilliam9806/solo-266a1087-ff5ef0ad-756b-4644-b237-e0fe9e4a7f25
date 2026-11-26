@@ -1,0 +1,46 @@
+{
+  "nodes": [
+    {"name": "node-a", "zone": "az-a", "allocatableMemoryMiB": 8192},
+    {"name": "node-b", "zone": "az-b", "allocatableMemoryMiB": 8192},
+    {"name": "node-c", "zone": "az-a", "allocatableMemoryMiB": 8192},
+    {"name": "node-d", "zone": "az-b", "allocatableMemoryMiB": 8192}
+  ],
+  "pods": [
+    {
+      "name": "checkout-0",
+      "node": "node-a",
+      "app": "checkout",
+      "type": "online",
+      "memoryRequestMiB": 512,
+      "volumeZone": null,
+      "interruptible": false
+    },
+    {
+      "name": "checkout-2",
+      "node": "node-b",
+      "app": "checkout",
+      "type": "online",
+      "memoryRequestMiB": 512,
+      "volumeZone": null,
+      "interruptible": false
+    },
+    {
+      "name": "checkout-4",
+      "node": "node-c",
+      "app": "checkout",
+      "type": "online",
+      "memoryRequestMiB": 512,
+      "volumeZone": null,
+      "interruptible": false
+    },
+    {
+      "name": "checkout-6",
+      "node": "node-d",
+      "app": "checkout",
+      "type": "online",
+      "memoryRequestMiB": 512,
+      "volumeZone": null,
+      "interruptible": false
+    }
+  ]
+}

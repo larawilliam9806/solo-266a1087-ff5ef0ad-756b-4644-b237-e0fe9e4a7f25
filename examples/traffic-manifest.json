@@ -1,0 +1,120 @@
+{
+  "service": {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "checkout",
+      "namespace": "shop",
+      "uid": "svc-checkout-uid"
+    },
+    "spec": {
+      "type": "LoadBalancer",
+      "externalTrafficPolicy": "Local",
+      "selector": {"app": "checkout"},
+      "ports": [{"port": 80, "targetPort": 8080, "protocol": "TCP"}]
+    }
+  },
+  "kind": "EndpointSliceList",
+  "apiVersion": "discovery.k8s.io/v1",
+  "metadata": {"resourceVersion": "1024"},
+  "items": [
+    {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-abc1",
+        "namespace": "shop",
+        "uid": "eps-checkout-abc1",
+        "resourceVersion": "1011",
+        "labels": {
+          "kubernetes.io/service-name": "checkout",
+          "app": "checkout"
+        }
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.1.11"],
+          "nodeName": "node-a",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-0"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.1.12"],
+          "nodeName": "node-a",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-1"},
+          "conditions": {"ready": false, "serving": false, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.2.21"],
+          "nodeName": "node-b",
+          "zone": "az-b",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-2"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        }
+      ]
+    },
+    {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-def2",
+        "namespace": "shop",
+        "uid": "eps-checkout-def2",
+        "resourceVersion": "1020",
+        "labels": {
+          "kubernetes.io/service-name": "checkout",
+          "app": "checkout"
+        },
+        "deletionTimestamp": "2026-11-26T03:00:00Z",
+        "finalizers": ["networking.kubernetes.io/endpointslice-mitigation"]
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.2.22"],
+          "nodeName": "node-b",
+          "zone": "az-b",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-3"},
+          "conditions": {"ready": true, "serving": true, "terminating": true}
+        },
+        {
+          "addresses": ["10.0.3.31"],
+          "nodeName": "node-c",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-4"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        }
+      ]
+    },
+    {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-ghi3",
+        "namespace": "shop",
+        "uid": "eps-checkout-ghi3",
+        "resourceVersion": "1024",
+        "labels": {
+          "kubernetes.io/service-name": "checkout",
+          "app": "checkout"
+        }
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.3.32"],
+          "nodeName": "node-c",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-5"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        }
+      ]
+    }
+  ]
+}

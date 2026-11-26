@@ -255,6 +255,7 @@ code {
 .alert h2 { margin: 0 0 6px; }
 .alert p { margin: 0; }
 .alert-error { background: var(--danger-soft); border-color: #fda29b; color: #7a271a; }
+.alert-warn { background: var(--warn-soft); border-color: #f5d199; color: #7a4b00; }
 .blocker-list { margin: 12px 0 0; padding-left: 1.2rem; }
 .blocker-list li { margin: 7px 0; }
 
@@ -341,6 +342,75 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .check-list { color: var(--muted); margin-bottom: 0; }
 .check-list li { margin: 8px 0; }
+
+/* ---- Service 入口排查页 ---- */
+.traffic-entry-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-left: 5px solid var(--primary);
+}
+.traffic-entry-text h2 { margin: 0 0 6px; }
+.traffic-entry-text p { margin: 0; }
+.manifest-select-row { display: grid; gap: 6px; max-width: 460px; }
+.manifest-select {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  background: white;
+  color: var(--text);
+}
+.relist-panel {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #f5d199;
+  background: var(--warn-soft);
+}
+.relist-panel h3 { margin: 0 0 6px; color: #7a4b00; }
+.row-danger td { background: #fff8f7; }
+.endpoint-cell { font-size: 0.84rem; }
+.endpoint-cell code { margin-right: 4px; }
+.removal-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+}
+.removal-box code { margin: 0 4px; }
+.removal-danger {
+  background: var(--danger-soft);
+  border: 1px solid #fda29b;
+  color: #7a271a;
+}
+.removal-ok {
+  background: var(--success-soft);
+  border: 1px solid #9fe0bd;
+  color: var(--success);
+}
+.other-notes { margin-top: 12px; font-size: 0.88rem; }
+.audit-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.audit-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fbfcff;
+  font-size: 0.88rem;
+}
 
 .footer {
   border-top: 1px solid var(--border);

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Service 入口排查 · Kubernetes 故障恢复演练台{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Service Entry Troubleshooting</p>
+    <h1>Service 入口排查（externalTrafficPolicy: Local）</h1>
+    <p class="lead">
+      从已校验快照中勾选外部负载均衡器正在转发流量的节点，导入该 Service 的 EndpointSlice
+      全量清单后回放 watch 记录。页面逐个入口报告是否存在已就绪且未终止的本地端点，
+      并把缺端点的节点列为建议摘除的入口。
+    </p>
+  </div>
+  <div class="button-row">
+    <a class="button" href="/">返回试算台</a>
+    <a class="button button-ghost" href="/examples/traffic-manifest.json" target="_blank" rel="noopener">清单示例</a>
+  </div>
+</section>
+
+<div id="global-error" class="alert alert-error" role="alert" hidden></div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>1. 载入已校验快照</h2>
+    <div class="button-row">
+      <button class="button button-ghost" id="load-snapshot-example" type="button">填入入口排查示例快照</button>
+    </div>
+  </div>
+  <form id="snapshot-form" class="upload-form">
+    <div class="grid two-columns">
+      <div>
+        <label class="file-drop" for="snapshot-file">
+          <input id="snapshot-file" name="snapshot_file" type="file" accept=".json,application/json">
+          <span class="file-drop-title" id="snapshot-file-title">点击选择快照 JSON 文件</span>
+          <span class="file-drop-hint">与试算台使用同一份快照格式（最多 8 台节点）</span>
+        </label>
+      </div>
+      <div>
+        <label class="field-label" for="snapshot-text">快照 JSON</label>
+        <textarea id="snapshot-text" class="code-editor" spellcheck="false"
+          placeholder='{"nodes":[{"name":"node-a",...}],"pods":[...]}'></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="button button-primary" type="submit">校验快照并进入排查</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="nodes-card" hidden>
+  <div class="card-header">
+    <h2>2. 勾选负载均衡器正在转发流量的入口节点</h2>
+    <span class="tag tag-info" id="snapshot-summary"></span>
+  </div>
+  <p class="muted">
+    externalTrafficPolicy: Local 下，流量只在入口节点本地终结；未勾选的节点即使存在就绪端点，
+    也不会产生摘除建议。
+  </p>
+  <div class="node-grid" id="traffic-node-grid"></div>
+</section>
+
+<section class="card" id="manifest-card" hidden>
+  <div class="card-header">
+    <h2>3. 导入 EndpointSlice 全量清单</h2>
+    <div class="button-row">
+      <button class="button button-ghost" id="load-manifest-example" type="button">填入清单示例</button>
+      <button class="button button-ghost" id="load-relist-example" type="button">填入换列（relist）示例</button>
+    </div>
+  </div>
+  <form id="manifest-form" class="upload-form">
+    <label class="file-drop" for="manifest-file">
+      <input id="manifest-file" type="file" accept=".json,application/json">
+      <span class="file-drop-title" id="manifest-file-title">点击选择 EndpointSlice / EndpointSliceList JSON</span>
+      <span class="file-drop-hint">可在同一 JSON 中附带 Service 对象以校验 externalTrafficPolicy=Local</span>
+    </label>
+    <label class="field-label" for="manifest-text">清单 JSON（全量）</label>
+    <textarea id="manifest-text" class="code-editor" spellcheck="false"
+      placeholder='{"kind":"EndpointSliceList","items":[...]}'></textarea>
+    <div class="form-actions">
+      <button class="button button-primary" type="submit" id="manifest-submit">导入完整清单</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="watch-card" hidden>
+  <div class="card-header">
+    <h2>4. 回放 watch JSON 记录</h2>
+    <div class="button-row">
+      <button class="button button-ghost" id="load-watch-example" type="button">填入 watch 示例（含 410）</button>
+    </div>
+  </div>
+  <form id="watch-form" class="upload-form">
+    <div class="manifest-select-row">
+      <label class="field-label" for="manifest-select">该批记录所属的清单</label>
+      <select id="manifest-select" class="manifest-select"></select>
+      <label class="field-label" for="legacy-manifest-id">旧清单 ID（仅用于验证迟到记录会被拒绝，可选）</label>
+      <input id="legacy-manifest-id" class="manifest-select" type="text" placeholder="例如 manifest-xxxxxxxxxxxx">
+    </div>
+    <label class="file-drop" for="watch-file">
+      <input id="watch-file" type="file" accept=".json,application/json">
+      <span class="file-drop-title" id="watch-file-title">点击选择 watch 记录 JSON（单条对象或数组）</span>
+      <span class="file-drop-hint">支持 ADDED / MODIFIED / DELETED，以及 type=ERROR 的 410 Gone Status</span>
+    </label>
+    <label class="field-label" for="watch-text">watch 记录 JSON</label>
+    <textarea id="watch-text" class="code-editor" spellcheck="false"
+      placeholder='[{"type":"MODIFIED","object":{"kind":"EndpointSlice",...}}]'></textarea>
+    <div class="form-actions">
+      <button class="button button-primary" type="submit">顺序回放该批记录</button>
+    </div>
+  </form>
+
+  <div id="relist-panel" class="relist-panel" hidden>
+    <h3>watch 已过期（410 Gone）</h3>
+    <p class="muted">
+      摘除建议已暂停，端点视图已冻结为过期状态。请在上方“3. 导入 EndpointSlice 全量清单”
+      粘贴并导入完整的新清单（relist）；成功换入前，任何 watch 记录（含旧 watch 的迟到记录）都不会改动视图。
+    </p>
+    <button class="button" id="relist-jump" type="button">前往换列</button>
+  </div>
+</section>
+
+<section id="view-section" hidden>
+  <div class="card">
+    <div class="card-header">
+      <h2>5. 逐入口判定与摘除建议</h2>
+      <div class="button-row" id="view-badges"></div>
+    </div>
+    <div id="stale-banner" class="alert alert-warn" role="alert" hidden></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>入口节点</th>
+            <th class="num">就绪本地端点</th>
+            <th>状态</th>
+            <th>建议</th>
+            <th>端点明细</th>
+          </tr>
+        </thead>
+        <tbody id="entries-tbody"></tbody>
+      </table>
+    </div>
+    <div id="removal-box" class="removal-box"></div>
+    <div id="other-nodes" class="muted other-notes"></div>
+  </div>
+
+  <section class="card">
+    <div class="card-header"><h2>切片与端点视图</h2><span class="tag" id="slice-count-tag"></span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>EndpointSlice</th>
+            <th>节点</th>
+            <th>端点 / 地址</th>
+            <th>就绪</th>
+            <th>终止中</th>
+            <th>计入本地就绪</th>
+          </tr>
+        </thead>
+        <tbody id="endpoints-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>操作审计</h2></div>
+    <ul class="audit-list" id="audit-list"></ul>
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/traffic.js') }}"></script>
+{% endblock %}

@@ -8,6 +8,7 @@ def create_app():
     from flask import Flask
 
     from .routes import bp
+    from .traffic_routes import bp as traffic_bp
 
     app = Flask(
         __name__,
@@ -17,4 +18,5 @@ def create_app():
     app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
     app.json.ensure_ascii = False
     app.register_blueprint(bp)
+    app.register_blueprint(traffic_bp)
     return app

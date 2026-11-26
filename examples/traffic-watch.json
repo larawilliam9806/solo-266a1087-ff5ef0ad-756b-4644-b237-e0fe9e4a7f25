@@ -1,0 +1,70 @@
+[
+  {
+    "type": "MODIFIED",
+    "resourceVersion": "1102",
+    "object": {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-abc1",
+        "namespace": "shop",
+        "uid": "eps-checkout-abc1",
+        "resourceVersion": "1102",
+        "labels": {"kubernetes.io/service-name": "checkout", "app": "checkout"}
+      },
+      "addressType": "IPv4",
+      "ports": [{"name": "http", "port": 8080, "protocol": "TCP"}],
+      "endpoints": [
+        {
+          "addresses": ["10.0.1.11"],
+          "nodeName": "node-a",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-0"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.1.12"],
+          "nodeName": "node-a",
+          "zone": "az-a",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-1"},
+          "conditions": {"ready": true, "serving": true, "terminating": false}
+        },
+        {
+          "addresses": ["10.0.2.21"],
+          "nodeName": "node-b",
+          "zone": "az-b",
+          "targetRef": {"kind": "Pod", "namespace": "shop", "name": "checkout-2"},
+          "conditions": {"ready": false, "serving": false, "terminating": false}
+        }
+      ]
+    }
+  },
+  {
+    "type": "DELETED",
+    "resourceVersion": "1180",
+    "object": {
+      "apiVersion": "discovery.k8s.io/v1",
+      "kind": "EndpointSlice",
+      "metadata": {
+        "name": "checkout-abc1",
+        "namespace": "shop",
+        "uid": "eps-checkout-abc1",
+        "resourceVersion": "1179",
+        "labels": {"kubernetes.io/service-name": "checkout", "app": "checkout"}
+      }
+    }
+  },
+  {
+    "type": "ERROR",
+    "resourceVersion": "1200",
+    "object": {
+      "kind": "Status",
+      "apiVersion": "v1",
+      "metadata": {"resourceVersion": "1200"},
+      "status": "Failure",
+      "message": "too old resource version: 1180 (2000)",
+      "reason": "Expired",
+      "code": 410
+    }
+  }
+]
